@@ -1,0 +1,21 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model DictionaryEntry {
+  id         Int    @id @default(autoincrement())
+  eId        String
+  hw         String
+  pos        String
+  se2Id      String
+  sjTxt      String @db.LongText
+  l          String
+  df         String @db.LongText
+  AI         String @db.LongText
+  sort_order Int    @unique
+}
