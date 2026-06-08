@@ -1,5 +1,9 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
+
+# claude tools
+.claude/
+
 # dependencies
 /node_modules
 /.pnp
@@ -27,7 +31,15 @@ yarn-error.log*
 
 # local env files
 .env
+*.env*
 .env*.local
+
+# bak files
+*.bak
+
+# Raw data files
+*.xlsx
+*.csv
 
 # vercel
 .vercel
