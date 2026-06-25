@@ -7,6 +7,7 @@ interface EntryTableProps {
   entries: DictionaryEntry[];
   onEdit: (entry: DictionaryEntry) => void;
   onDelete: (entry: DictionaryEntry) => void;
+  onAdd: (afterSortOrder: number) => void;
 }
 
 /** 判断是否为缩略词 */
@@ -15,7 +16,7 @@ const isAbbr = (pos: string | null) => pos === "abbr.";
 /** 判断是否为名词 */
 const isNoun = (pos: string | null) => !!pos && pos.startsWith("n.");
 
-export default function EntryTable({ entries, onEdit, onDelete }: EntryTableProps) {
+export default function EntryTable({ entries, onEdit, onDelete, onAdd }: EntryTableProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const toggleExpand = (id: number) => {
@@ -35,6 +36,11 @@ export default function EntryTable({ entries, onEdit, onDelete }: EntryTableProp
         <div className="flex-[2] min-w-0 text-center py-3 px-2">AI解释</div>
         <div className="w-24 text-center py-3 px-2 flex-shrink-0">操作</div>
       </div>
+
+      {/* 插入行触发器 (hover 显示) */}
+      {entries.length > 0 && (
+        <InsertTrigger afterSortOrder={0} onAdd={onAdd} hasRows={true} />
+      )}
 
       {/* 行 */}
       {entries.map((entry) => {
@@ -157,9 +163,47 @@ export default function EntryTable({ entries, onEdit, onDelete }: EntryTableProp
                 </div>
               </div>
             )}
+
+            {/* 本行之后的插入触发器 */}
+            <InsertTrigger afterSortOrder={entry.sort_order} onAdd={onAdd} hasRows={true} />
           </React.Fragment>
         );
       })}
+    </div>
+  );
+}
+
+/** 行间插入触发器：默认细小不可见，hover 时显示 + 按钮 */
+function InsertTrigger({
+  afterSortOrder,
+  onAdd,
+  hasRows,
+}: {
+  afterSortOrder: number;
+  onAdd: (afterSortOrder: number) => void;
+  hasRows: boolean;
+}) {
+  return (
+    <div
+      className={`group flex items-center justify-center transition-all duration-150
+        ${hasRows ? "h-[6px] hover:h-[34px]" : "h-[34px]"}
+        hover:bg-blue-50/40 cursor-default`}
+    >
+      <button
+        onClick={(e) => {
+          e.stopPropagation();
+          onAdd(afterSortOrder);
+        }}
+        className="opacity-0 group-hover:opacity-100 transition-opacity duration-150
+          w-6 h-6 rounded-full bg-blue-500 hover:bg-blue-600 text-white
+          flex items-center justify-center shadow-sm hover:shadow-md
+          active:scale-90 transition-all"
+        title={afterSortOrder <= 0 ? "在最前面添加" : `在第 ${afterSortOrder} 条之后添加`}
+      >
+        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+        </svg>
+      </button>
     </div>
   );
 }

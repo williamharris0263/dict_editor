@@ -206,3 +206,47 @@ export async function GET(request: NextRequest) {
 
   return NextResponse.json({ data, total, page, pageSize });
 }
+
+export async function POST(request: NextRequest) {
+  const body = await request.json();
+  const { afterSortOrder, ...fields } = body as {
+    afterSortOrder?: number;
+    hw: string;
+    eId?: string;
+    pos?: string;
+    se2Id?: string;
+    sjTxt?: string;
+    l?: string;
+    df?: string;
+    AI?: string;
+  };
+
+  const entry = await prisma.$transaction(async (tx) => {
+    let newSortOrder: number;
+    const after = typeof afterSortOrder === "number" ? afterSortOrder : 0;
+
+    if (after <= 0) {
+      newSortOrder = 1;
+      await tx.$executeRaw`UPDATE DictionaryEntry SET sort_order = sort_order + 1`;
+    } else {
+      newSortOrder = after + 1;
+      await tx.$executeRaw`UPDATE DictionaryEntry SET sort_order = sort_order + 1 WHERE sort_order > ${after}`;
+    }
+
+    return tx.dictionaryEntry.create({
+      data: {
+        eId: fields.eId ?? "",
+        hw: fields.hw,
+        pos: fields.pos ?? "",
+        se2Id: fields.se2Id ?? "",
+        sjTxt: fields.sjTxt ?? "",
+        l: fields.l ?? "",
+        df: fields.df ?? "",
+        AI: fields.AI ?? "",
+        sort_order: newSortOrder,
+      },
+    });
+  });
+
+  return NextResponse.json(entry, { status: 201 });
+}

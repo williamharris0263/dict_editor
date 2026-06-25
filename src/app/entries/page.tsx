@@ -5,6 +5,7 @@ import { DictionaryEntry } from "@prisma/client";
 import EntryTable from "@/components/EntryTable";
 import EditModal from "@/components/EditModal";
 import DeleteDialog from "@/components/DeleteDialog";
+import AddEntryModal from "@/components/AddEntryModal";
 import Pagination from "@/components/Pagination";
 
 interface FetchResult {
@@ -74,6 +75,7 @@ export default function EntriesPage() {
   const [appending, setAppending] = useState(false);
   const [editingEntry, setEditingEntry] = useState<DictionaryEntry | null>(null);
   const [deletingEntry, setDeletingEntry] = useState<DictionaryEntry | null>(null);
+  const [addingAfter, setAddingAfter] = useState<number | null>(null);
   // 高级搜索字段
   const [advFields, setAdvFields] = useState<Record<string, string>>({});
   const [advSelectedTags, setAdvSelectedTags] = useState<string[]>([]);
@@ -276,6 +278,28 @@ export default function EntriesPage() {
     setTotal((prev) => prev - 1);
   };
 
+  // ─── 添加词条 ───
+  const handleAdd = (afterSortOrder: number) => {
+    setAddingAfter(afterSortOrder);
+  };
+
+  const handleSaveNew = async (data: Record<string, string | number> & { afterSortOrder: number }) => {
+    const res = await fetch("/api/entries", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (res.ok) {
+      // 添加成功后重新加载当前页，保证 sort_order 和分页一致
+      const mode = searchModeRef.current;
+      if (mode === "advanced") {
+        await loadPage(displayPageRef.current, "", "advanced", advParamsRef.current);
+      } else {
+        await loadPage(displayPageRef.current, searchRef.current, "simple");
+      }
+    }
+  };
+
   return (
     <div className="max-w-[90rem] mx-auto px-8 py-8">
       <div className="flex items-center justify-between mb-4">
@@ -429,7 +453,7 @@ export default function EntriesPage() {
             <div className="w-5 h-5 border-2 border-slate-200 border-t-slate-400 rounded-full animate-spin" />
           </div>
         ) : entries.length > 0 ? (
-          <EntryTable entries={entries} onEdit={handleEdit} onDelete={handleDeleteRequest} />
+          <EntryTable entries={entries} onEdit={handleEdit} onDelete={handleDeleteRequest} onAdd={handleAdd} />
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400">
             <svg className="w-10 h-10 mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -456,6 +480,13 @@ export default function EntriesPage() {
 
       {editingEntry && (<EditModal entry={editingEntry} onClose={() => setEditingEntry(null)} onSave={handleSave} />)}
       {deletingEntry && (<DeleteDialog entry={deletingEntry} onClose={() => setDeletingEntry(null)} onConfirm={handleDeleteConfirm} />)}
+      {addingAfter !== null && (
+        <AddEntryModal
+          afterSortOrder={addingAfter}
+          onClose={() => setAddingAfter(null)}
+          onSave={handleSaveNew}
+        />
+      )}
     </div>
   );
 }
