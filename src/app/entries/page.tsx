@@ -85,6 +85,7 @@ export default function EntriesPage() {
 
   const bottomSentinelRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const advTagPanelRef = useRef<HTMLDivElement>(null);
 
   const isJumpingRef = useRef(false);
   const appendingRef = useRef(false);
@@ -229,6 +230,18 @@ export default function EntriesPage() {
     }
   };
 
+  // ─── 点击外部关闭学科标签面板 ───
+  useEffect(() => {
+    if (!tagPanelOpen) return;
+    const handleClick = (e: MouseEvent) => {
+      if (advTagPanelRef.current && !advTagPanelRef.current.contains(e.target as Node)) {
+        setTagPanelOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClick);
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [tagPanelOpen]);
+
   // ─── 滚动 ↦ 页码即时同步 ───
   useEffect(() => {
     const onScroll = () => {
@@ -367,7 +380,7 @@ export default function EntriesPage() {
           </div>
 
           {/* 学科标签：点击激活后展开 */}
-          <div>
+          <div ref={advTagPanelRef}>
             <label className="block text-[11px] font-medium text-slate-400 uppercase tracking-wider mb-1">学科标签</label>
             <div
               onClick={() => {
@@ -480,13 +493,34 @@ export default function EntriesPage() {
 
       {editingEntry && (<EditModal entry={editingEntry} onClose={() => setEditingEntry(null)} onSave={handleSave} />)}
       {deletingEntry && (<DeleteDialog entry={deletingEntry} onClose={() => setDeletingEntry(null)} onConfirm={handleDeleteConfirm} />)}
-      {addingAfter !== null && (
-        <AddEntryModal
-          afterSortOrder={addingAfter}
-          onClose={() => setAddingAfter(null)}
-          onSave={handleSaveNew}
-        />
-      )}
+      {addingAfter !== null && (() => {
+        const sorted = [...entries].sort((a, b) => a.sort_order - b.sort_order);
+        const prevEntry = addingAfter > 0
+          ? sorted.find(e => e.sort_order === addingAfter) ?? null
+          : null;
+        const nextEntry = sorted.find(e => e.sort_order > addingAfter) ?? null;
+        const prevHw = prevEntry?.hw ?? null;
+        const nextHw = nextEntry?.hw ?? null;
+        const prevDf = prevEntry?.df ?? null;
+        const nextDf = nextEntry?.df ?? null;
+        // 前后词条的 eId 相同时，锁定词条ID和词头
+        const sameEId = prevEntry && nextEntry && prevEntry.eId === nextEntry.eId;
+        const lockedEId = sameEId ? prevEntry!.eId : null;
+        const lockedHw = sameEId ? prevEntry!.hw : null;
+        return (
+          <AddEntryModal
+            afterSortOrder={addingAfter}
+            prevHw={prevHw}
+            nextHw={nextHw}
+            prevDf={prevDf}
+            nextDf={nextDf}
+            lockedEId={lockedEId}
+            lockedHw={lockedHw}
+            onClose={() => setAddingAfter(null)}
+            onSave={handleSaveNew}
+          />
+        );
+      })()}
     </div>
   );
 }

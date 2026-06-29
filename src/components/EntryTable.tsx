@@ -90,20 +90,28 @@ export default function EntryTable({ entries, onEdit, onDelete, onAdd }: EntryTa
               </div>
               <div className="w-24 py-1 px-2 flex-shrink-0">
                 <div
-                  className="flex items-center justify-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                  className="flex items-center justify-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <button
                     onClick={() => onEdit(entry)}
-                    className="px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:text-slate-700 hover:bg-gray-100 rounded-lg transition-colors"
+                    title="编辑"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-slate-600 hover:bg-gray-100 transition-colors"
                   >
-                    编辑
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                    </svg>
                   </button>
                   <button
                     onClick={() => onDelete(entry)}
-                    className="px-2.5 py-1.5 text-xs font-medium text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+                    title="删除"
+                    className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
                   >
-                    删除
+                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                    </svg>
                   </button>
                 </div>
               </div>
@@ -185,8 +193,8 @@ function InsertTrigger({
 }) {
   return (
     <div
-      className={`group flex items-center justify-center transition-all duration-150
-        ${hasRows ? "h-[6px] hover:h-[34px]" : "h-[34px]"}
+      className={`group flex items-center justify-center transition-[height] duration-100 ease-out
+        ${hasRows ? "h-2 hover:h-[34px]" : "h-[34px]"}
         hover:bg-blue-50/40 cursor-default`}
     >
       <button
@@ -194,10 +202,10 @@ function InsertTrigger({
           e.stopPropagation();
           onAdd(afterSortOrder);
         }}
-        className="opacity-0 group-hover:opacity-100 transition-opacity duration-150
+        className="opacity-0 group-hover:opacity-100
           w-6 h-6 rounded-full bg-blue-500 hover:bg-blue-600 text-white
           flex items-center justify-center shadow-sm hover:shadow-md
-          active:scale-90 transition-all"
+          active:scale-90 transition-[opacity,transform] duration-100"
         title={afterSortOrder <= 0 ? "在最前面添加" : `在第 ${afterSortOrder} 条之后添加`}
       >
         <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">

@@ -22,7 +22,11 @@ export async function DELETE(
 ) {
   const id = parseInt(params.id);
 
-  await prisma.dictionaryEntry.delete({ where: { id } });
+  // 软删除：仅标记 deleted=true，不真正删除记录
+  await prisma.dictionaryEntry.update({
+    where: { id },
+    data: { deleted: true },
+  });
 
   return NextResponse.json({ success: true });
 }

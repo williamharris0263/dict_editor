@@ -76,8 +76,9 @@ export async function GET(request: NextRequest) {
     }
 
     if (queries.length === 0 && tagTerms.length === 0) {
-      const total = await prisma.dictionaryEntry.count();
+      const total = await prisma.dictionaryEntry.count({ where: { deleted: false } });
       const data = await prisma.dictionaryEntry.findMany({
+        where: { deleted: false },
         orderBy: { sort_order: "asc" },
         skip: (page - 1) * pageSize,
         take: pageSize,
@@ -94,14 +95,14 @@ export async function GET(request: NextRequest) {
       const start = (page - 1) * pageSize;
       const pageIds = cached.ids.slice(start, start + pageSize);
       const data = await prisma.dictionaryEntry.findMany({
-        where: { id: { in: pageIds } },
+        where: { id: { in: pageIds }, deleted: false },
         orderBy: { sort_order: "asc" },
       });
       return NextResponse.json({ data, total: cached.total, page, pageSize });
     }
 
     // 首次：全量拉取 + JS 过滤
-    const all = await prisma.dictionaryEntry.findMany({ orderBy: { sort_order: "asc" } });
+    const all = await prisma.dictionaryEntry.findMany({ where: { deleted: false }, orderBy: { sort_order: "asc" } });
     const matchedIds: number[] = [];
 
     for (const entry of all) {
@@ -129,7 +130,7 @@ export async function GET(request: NextRequest) {
     const start = (page - 1) * pageSize;
     const pageIds = matchedIds.slice(start, start + pageSize);
     const data = await prisma.dictionaryEntry.findMany({
-      where: { id: { in: pageIds } },
+      where: { id: { in: pageIds }, deleted: false },
       orderBy: { sort_order: "asc" },
     });
 
@@ -140,7 +141,7 @@ export async function GET(request: NextRequest) {
   const keyword = searchParams.get("search") ?? "";
 
   if (!keyword) {
-    const total = await prisma.dictionaryEntry.count();
+    const total = await prisma.dictionaryEntry.count({ where: { deleted: false } });
     const data = await prisma.dictionaryEntry.findMany({
       orderBy: { sort_order: "asc" },
       skip: (page - 1) * pageSize,
@@ -157,13 +158,13 @@ export async function GET(request: NextRequest) {
     const start = (page - 1) * pageSize;
     const pageIds = cachedSimple.ids.slice(start, start + pageSize);
     const data = await prisma.dictionaryEntry.findMany({
-      where: { id: { in: pageIds } },
+      where: { id: { in: pageIds }, deleted: false },
       orderBy: { sort_order: "asc" },
     });
     return NextResponse.json({ data, total: cachedSimple.total, page, pageSize });
   }
 
-  const all = await prisma.dictionaryEntry.findMany({ orderBy: { sort_order: "asc" } });
+  const all = await prisma.dictionaryEntry.findMany({ where: { deleted: false }, orderBy: { sort_order: "asc" } });
 
   const hasWildcard = /[*?]/.test(keyword);
   const normKeyword = normalize(keyword);
@@ -200,7 +201,7 @@ export async function GET(request: NextRequest) {
   const start = (page - 1) * pageSize;
   const pageIds = sortedIds.slice(start, start + pageSize);
   const data = await prisma.dictionaryEntry.findMany({
-    where: { id: { in: pageIds } },
+    where: { id: { in: pageIds }, deleted: false },
     orderBy: { sort_order: "asc" },
   });
 
