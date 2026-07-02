@@ -7,6 +7,7 @@ import EditModal from "@/components/EditModal";
 import DeleteDialog from "@/components/DeleteDialog";
 import AddEntryModal from "@/components/AddEntryModal";
 import Pagination from "@/components/Pagination";
+import { useAuth } from "@/lib/auth-context";
 
 interface FetchResult {
   data: DictionaryEntry[];
@@ -65,6 +66,9 @@ function FieldSelect({
 }
 
 export default function EntriesPage() {
+  const { hasRole, loading: authLoading } = useAuth();
+  const canModify = hasRole("SENIOR_EDITOR", "ADMIN");
+
   const [entries, setEntries] = useState<DictionaryEntry[]>([]);
   const [total, setTotal] = useState(0);
   const [displayPage, setDisplayPage] = useState(1);
@@ -466,7 +470,7 @@ export default function EntriesPage() {
             <div className="w-5 h-5 border-2 border-slate-200 border-t-slate-400 rounded-full animate-spin" />
           </div>
         ) : entries.length > 0 ? (
-          <EntryTable entries={entries} onEdit={handleEdit} onDelete={handleDeleteRequest} onAdd={handleAdd} />
+          <EntryTable entries={entries} onEdit={handleEdit} onDelete={handleDeleteRequest} onAdd={handleAdd} canModify={canModify} />
         ) : (
           <div className="flex flex-col items-center justify-center py-20 text-slate-400">
             <svg className="w-10 h-10 mb-3 text-slate-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -521,6 +525,6 @@ export default function EntriesPage() {
           />
         );
       })()}
-    </div>
+      </div>
   );
 }

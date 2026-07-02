@@ -8,6 +8,7 @@ interface EntryTableProps {
   onEdit: (entry: DictionaryEntry) => void;
   onDelete: (entry: DictionaryEntry) => void;
   onAdd: (afterSortOrder: number) => void;
+  canModify: boolean;
 }
 
 /** 判断是否为缩略词 */
@@ -16,7 +17,7 @@ const isAbbr = (pos: string | null) => pos === "abbr.";
 /** 判断是否为名词 */
 const isNoun = (pos: string | null) => !!pos && pos.startsWith("n.");
 
-export default function EntryTable({ entries, onEdit, onDelete, onAdd }: EntryTableProps) {
+export default function EntryTable({ entries, onEdit, onDelete, onAdd, canModify }: EntryTableProps) {
   const [expandedId, setExpandedId] = useState<number | null>(null);
 
   const toggleExpand = (id: number) => {
@@ -37,8 +38,8 @@ export default function EntryTable({ entries, onEdit, onDelete, onAdd }: EntryTa
         <div className="w-24 text-center py-3 px-2 flex-shrink-0">操作</div>
       </div>
 
-      {/* 插入行触发器 (hover 显示) */}
-      {entries.length > 0 && (
+      {/* 插入行触发器 (hover 显示) — 仅可修改用户可见 */}
+      {canModify && entries.length > 0 && (
         <InsertTrigger afterSortOrder={0} onAdd={onAdd} hasRows={true} />
       )}
 
@@ -89,31 +90,33 @@ export default function EntryTable({ entries, onEdit, onDelete, onAdd }: EntryTa
                 <div className="line-clamp-2">{entry.AI || "-"}</div>
               </div>
               <div className="w-24 py-1 px-2 flex-shrink-0">
-                <div
-                  className="flex items-center justify-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
-                  onClick={(e) => e.stopPropagation()}
-                >
-                  <button
-                    onClick={() => onEdit(entry)}
-                    title="编辑"
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-slate-600 hover:bg-gray-100 transition-colors"
+                {canModify && (
+                  <div
+                    className="flex items-center justify-center gap-0.5 opacity-0 group-hover:opacity-100 transition-opacity"
+                    onClick={(e) => e.stopPropagation()}
                   >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                        d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
-                    </svg>
-                  </button>
-                  <button
-                    onClick={() => onDelete(entry)}
-                    title="删除"
-                    className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
-                  >
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
-                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
-                    </svg>
-                  </button>
-                </div>
+                    <button
+                      onClick={() => onEdit(entry)}
+                      title="编辑"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-slate-600 hover:bg-gray-100 transition-colors"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                          d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                      </svg>
+                    </button>
+                    <button
+                      onClick={() => onDelete(entry)}
+                      title="删除"
+                      className="w-8 h-8 flex items-center justify-center rounded-lg text-slate-300 hover:text-red-500 hover:bg-red-50 transition-colors"
+                    >
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2}
+                          d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                      </svg>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
@@ -172,8 +175,10 @@ export default function EntryTable({ entries, onEdit, onDelete, onAdd }: EntryTa
               </div>
             )}
 
-            {/* 本行之后的插入触发器 */}
-            <InsertTrigger afterSortOrder={entry.sort_order} onAdd={onAdd} hasRows={true} />
+            {/* 本行之后的插入触发器 — 仅可修改用户可见 */}
+            {canModify && (
+              <InsertTrigger afterSortOrder={entry.sort_order} onAdd={onAdd} hasRows={true} />
+            )}
           </React.Fragment>
         );
       })}

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
+import { requireRole, AuthError } from "@/lib/auth";
 
 /** 普通搜索标准化：忽略空格 . ' / - ( ) 、& ↔ and、小写 */
 function normalize(s: string): string {
@@ -209,6 +210,15 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
+  try {
+    await requireRole(request, "SENIOR_EDITOR", "ADMIN");
+  } catch (error) {
+    if (error instanceof AuthError) {
+      return NextResponse.json({ error: error.message }, { status: error.status });
+    }
+    throw error;
+  }
+
   const body = await request.json();
   const { afterSortOrder, ...fields } = body as {
     afterSortOrder?: number;
